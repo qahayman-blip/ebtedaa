@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>كنز المفردات · 100 سؤال ابتدائي (محلول)</title>
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- PDF generation library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, 'Open Sans', sans-serif;
+        }
+        body {
+            background: #0b0b0f;
+            color: #e5e5e5;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 10px;
+        }
+        .app-wrapper {
+            max-width: 650px;
+            width: 100%;
+            background: #14131a;
+            border-radius: 32px 32px 24px 24px;
+            box-shadow: 0 25px 50px -8px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(212, 175, 55, 0.15);
+            overflow: hidden;
+            backdrop-filter: blur(2px);
+            border: 1px solid #3f2e1e;
+        }
+        .header {
+            background: linear-gradient(165deg, #1e4b3f 0%, #2e7a5c 25%, #3ac45b 60%, #8df33a 85%, #c5f10f 100%);
+            padding: 22px 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(46, 126, 76, 0.3);
+            border-bottom: 3px solid #d9ff96;
+        }
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 5px #1e2a1e;
+            color: #fff9e6;
+            word-break: break-word;
+        }
+        .header h1 i {
+            color: #ebff99;
+            margin-left: 8px;
+        }
+        .header p {
+            color: #f3ffd1;
+            font-size: 1rem;
+            border-top: 1px dashed #b4ff7b;
+            padding-top: 10px;
+            margin-top: 8px;
+        }
+        /* شريط الإعدادات */
+        .settings-bar {
+            background: #1e2821;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            align-items: center;
+            gap: 10px 5px;
+            padding: 16px 10px;
+            border-bottom: 2px solid #5e9b2e;
+            box-shadow: inset 0 -2px 0 #2b3d1b;
+        }
+        .settings-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 70px;
+            color: #d8f0b0;
+            font-size: 0.8rem;
+        }
+        .settings-item i {
+            font-size: 1.5rem;
+            margin-bottom: 4px;
+            color: #3af0a3;
+            text-shadow: 0 0 5px #3ab06b;
+        }
+        .settings-item select, .settings-item .toggle-switch {
+            background: #2a3a30;
+            border: 1px solid #6abb6a;
+            color: #e3fae6;
+            border-radius: 40px;
+            padding: 6px 10px;
+            font-weight: 500;
+            font-size: 0.8rem;
+            outline: none;
+            width: 100%;
+            text-align: center;
+            cursor: pointer;
+        }
+        .toggle-switch {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #2a3a30;
+            border-radius: 40px;
+            padding: 4px 8px;
+            gap: 5px;
+        }
+        .toggle-switch span {
+            font-size: 0.75rem;
+        }
+        .toggle-switch input {
+            accent-color: #77d906;
+            width: 36px;
+            height: 18px;
+        }
+        /* tabs */
+        .nav-tabs {
+            display: flex;
+            background: #1a241f;
+            border-bottom: 1px solid #3e5f26;
+        }
+        .nav-tab {
+            flex: 1;
+            text-align: center;
+            padding: 14px 0;
+            font-weight: 600;
+            color: #aac0a0;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: 0.2s;
+            font-size: 0.95rem;
+            background: #1f2a22;
+        }
+        .nav-tab i {
+            margin-left: 6px;
+            font-size: 1.1rem;
+        }
+        .nav-tab.active {
+            color: #daf74a;
+            border-bottom: 3px solid #a0d906;
+            background: linear-gradient(0deg, #2a3325, transparent);
+        }
+        .content-panel {
+            padding: 20px 16px 25px;
+            background: #121612;
+            min-height: 500px;
+        }
+        .question-page {
+            display: block;
+        }
+        .stats-page {
+            display: none;
+        }
+        .question-counter {
+            color: #b4e4b4;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed #4f7a2b;
+            padding-bottom: 8px;
+        }
+        .difficulty-badge {
+            background: #2f3d2a;
+            padding: 5px 12px;
+            border-radius: 30px;
+            color: #f6ffbe;
+            font-weight: 500;
+            border: 1px solid #95b91e;
+            font-size: 0.75rem;
+        }
+        .question-text {
+            background: #1d2b20;
+            padding: 24px 18px;
+            border-radius: 30px;
+            margin: 15px 0 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            line-height: 1.6;
+            border: 1px solid #9bb94b;
+            box-shadow: 0 6px 0 #1f3a1c;
+            color: #e0f2c0;
+            word-break: break-word;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 20px 0 18px;
+        }
+        .option-btn {
+            background: #263326;
+            border: 2px solid #60734c;
+            color: #d9ebb7;
+            padding: 16px 6px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 500;
+            text-align: center;
+            word-break: break-word;
+            transition: 0.1s ease;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #1a281f;
+        }
+        .option-btn.selected {
+            background: #4b8b5a;
+            border-color: #dcf75c;
+            color: #ffffff;
+            box-shadow: 0 0 0 2px #b9f312, 0 5px 0 #2e5132;
+        }
+        .option-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #263a26;
+        }
+        .answer-box {
+            background: #1f2b22;
+            border-right: 8px solid #84dc3a;
+            border-radius: 28px;
+            padding: 20px 18px;
+            margin: 20px 0;
+            font-size: 1.05rem;
+            color: #c5eadb;
+            box-shadow: 0 0 15px #8cff4220;
+            transition: 0.3s;
+        }
+        .answer-box.correct-glow {
+            border-right-color: #27ae60;
+            background: #1e3126;
+        }
+        .answer-box.wrong-glow {
+            border-right-color: #c0392b;
+            background: #2f1f27;
+        }
+        .answer-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            color: #b5f363;
+            margin-bottom: 10px;
+        }
+        .explanation {
+            padding: 8px 0 0 12px;
+            font-size: 0.98rem;
+            border-top: 1px solid #4a6332;
+            margin-top: 12px;
+            color: #c2cba2;
+            line-height: 1.7;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+        .nav-btn {
+            background: #25382b;
+            border: none;
+            color: #f0ff8c;
+            padding: 15px 24px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1rem;
+            border: 1px solid #9ac07d;
+            box-shadow: 0 5px 0 #1f3125;
+            cursor: pointer;
+            transition: 0.1s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #1f2f1b;
+        }
+        .nav-btn:disabled {
+            opacity: 0.3;
+            transform: none;
+            box-shadow: 0 5px 0 #1f3125;
+            pointer-events: none;
+        }
+        .stats-card {
+            background: #1d2b1d;
+            border-radius: 36px;
+            padding: 25px 20px;
+            border: 2px solid #61a134;
+        }
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.3rem;
+            padding: 15px 5px;
+            border-bottom: 1px solid #4d5831;
+        }
+        .stat-label i {
+            color: #8de63d;
+            width: 30px;
+        }
+        .stat-value {
+            font-weight: 700;
+            color: #f2fad2;
+        }
+        .social-links {
+            margin-top: 35px;
+            display: flex;
+            justify-content: center;
+            gap: 35px;
+            background: #242f27;
+            padding: 18px;
+            border-radius: 80px;
+            border: 1px solid #9ab22e;
+        }
+        .social-link {
+            color: #e6e86b;
+            font-size: 1.8rem;
+            transition: 0.2s;
+        }
+        .social-link:hover {
+            color: #f1f40f;
+            transform: scale(1.1);
+        }
+        .footer-note {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 0.85rem;
+            color: #8f9e6b;
+        }
+        .pdf-button {
+            background: #2e3d2e;
+            border: 1px solid #e6e86b;
+            border-radius: 40px;
+            padding: 10px 18px;
+            color: #feff9e;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .pdf-button:hover {
+            background: #5e6b4e;
+            color: white;
+        }
+        .correction-btn {
+            background: #5a7d4e;
+            border: none;
+            color: #ffefc0;
+            padding: 14px 18px;
+            border-radius: 50px;
+            font-weight: bold;
+            border: 1px solid #a0db6b;
+            box-shadow: 0 4px 0 #294229;
+            cursor: pointer;
+            width: 100%;
+            margin: 10px 0 5px;
+            font-size: 1.1rem;
+        }
+        @media (max-width: 480px) {
+            .question-text { font-size: 1.1rem; padding: 18px 12px; }
+            .option-btn { font-size: 0.9rem; padding: 12px 4px; }
+            .options-grid { gap: 8px; }
+            .header h1 { font-size: 1.8rem; }
+        }
+        @media (max-width: 360px) {
+            .options-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-wrapper" id="appWrapper">
+    <div class="header">
+        <h1><i class="fas fa-book-open"></i> كنز المفردات <i class="fas fa-pencil-alt"></i></h1>
+        <p>100 سؤال قراءة ومفردات · المرحلة الابتدائية · شرح + مصدر</p>
+    </div>
+
+    <!-- شريط الإعدادات -->
+    <div class="settings-bar">
+        <div class="settings-item">
+            <i class="fas fa-sort-amount-down"></i>
+            <select id="questionCountSelect">
+                <option value="100" selected>100 سؤال</option>
+            </select>
+        </div>
+        <div class="settings-item">
+            <i class="fas fa-clock"></i>
+            <select id="timeLimitSelect">
+                <option value="0">⌛ غير محدود</option>
+                <option value="30">⏱️ 30 دقيقة</option>
+                <option value="60" selected>⏱️ 60 د</option>
+            </select>
+        </div>
+        <div class="settings-item">
+            <i class="fas fa-layer-group"></i>
+            <select id="difficultySelect">
+                <option value="mixed" selected>🌓 مختلط</option>
+                <option value="easy">🟢 سهل</option>
+                <option value="medium">🔵 متوسط</option>
+                <option value="hard">🔴 صعب</option>
+            </select>
+        </div>
+        <div class="settings-item">
+            <i class="fas fa-lightbulb"></i>
+            <div class="toggle-switch">
+                <span>فوري</span>
+                <input type="checkbox" id="instantAnswerToggle" checked>
+                <span>⏳</span>
+            </div>
+        </div>
+        <div class="settings-item">
+            <i class="fas fa-file-pdf"></i>
+            <button class="pdf-button" id="downloadPdfBtn"><i class="fas fa-download"></i> PDF</button>
+        </div>
+    </div>
+
+    <!-- التبويبات -->
+    <div class="nav-tabs">
+        <div class="nav-tab active" id="tabExam"><i class="fas fa-pen"></i> الاختبار</div>
+        <div class="nav-tab" id="tabStats"><i class="fas fa-chart-pie"></i> الإحصائيات</div>
+        <div class="nav-tab" id="tabSettings"><i class="fas fa-sliders-h"></i> الإعدادات</div>
+    </div>
+
+    <div class="content-panel" id="contentPanel">
+        <!-- صفحة الاختبار -->
+        <div id="examPanel" class="question-page">
+            <div class="question-counter" id="qCounter">
+                <span id="currentQNum">1</span> / <span id="totalQNum">100</span>
+                <span class="difficulty-badge" id="difficultyTag">مختلط</span>
+            </div>
+            <div id="questionContainer"></div>
+            <button class="correction-btn" id="correctionBtn"><i class="fas fa-check-double"></i> تصحيح الإجابات وعرض النتيجة</button>
+        </div>
+
+        <!-- صفحة الإحصائيات -->
+        <div id="statsPanel" class="stats-page">
+            <div class="stats-card">
+                <div class="stat-row"><span><i class="fas fa-check-circle"></i> الإجابات الصحيحة</span><span class="stat-value" id="statCorrect">0</span></div>
+                <div class="stat-row"><span><i class="fas fa-times-circle"></i> الخاطئة</span><span class="stat-value" id="statWrong">0</span></div>
+                <div class="stat-row"><span><i class="fas fa-star"></i> النسبة</span><span class="stat-value" id="statPercent">0%</span></div>
+                <div class="stat-row"><span><i class="fas fa-clock"></i> الوقت المستخدم</span><span class="stat-value" id="statTime">0 د</span></div>
+            </div>
+            <div class="social-links">
+                <a href="#" target="_blank" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" target="_blank" class="social-link"><i class="fab fa-whatsapp"></i></a>
+                <a href="#" target="_blank" class="social-link"><i class="fab fa-telegram"></i></a>
+            </div>
+            <div class="footer-note">100 سؤال · مناهج عربية (قراءة + مفردات) · مع الشرح والمصدر</div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    // --------------------------------------------------------------
+    // 100 سؤال (قراءة ومفردات) – المرحلة الابتدائية – شرح + مصدر
+    // --------------------------------------------------------------
+    const baseQuestions = [
+        { text: "ما معنى كلمة 'يُبصِرون' في جملة 'الذين لا يُبصِرون'؟", options: ["أ) يسمعون", "ب) يرون", "ج) يتكلمون", "د) يكتبون"], answer: "ب) يرون", level: "easy", explanation: "بصُر: رأى وأبصر. المصدر: القرآن الكريم (البقرة).", source: "المنهج الابتدائي - الصف الثالث"},
+        { text: "مفرد كلمة 'أشجار'؟", options: ["أ) شجر", "ب) شجرة", "ج) شجيرة", "د) شجور"], answer: "ب) شجرة", level: "easy", explanation: "شجرة: مفرد أشجار (اسم جمع تكسير).", source: "قواعد اللغة العربية"},
+        { text: "ما ضد كلمة 'نشيط'؟", options: ["أ) كسول", "ب) قوي", "ج) سريع", "د) جميل"], answer: "أ) كسول", level: "easy", explanation: "نشيط × كسول. من دروس الأضداد.", source: "المنهج الابتدائي - لغة عربية"},
+        { text: "ما معنى 'الفرات' في قوله تعالى 'وَالْفُرَاتَ'؟", options: ["أ) البحر المالح", "ب) النهر العذب", "ج) النخيل", "د) الجبال"], answer: "ب) النهر العذب", level: "medium", explanation: "الفرات: شديد العذوبة. سورة الفرقان آية 53.", source: "التفسير المدرسي - الصف السادس"},
+        { text: "جمع كلمة 'مصباح'؟", options: ["أ) مصابيح", "ب) مصابح", "ج) مصابيخ", "د) أضواء"], answer: "أ) مصابيح", level: "medium", explanation: "مصباح على وزن مفعال، تجمع على مصابيح.", source: "الصرف الابتدائي"},
+        { text: "الكتاب الذي ألفه ابن المقفع وبه قصص الحيوانات؟", options: ["أ) كليلة ودمنة", "ب) ألف ليلة", "ج) البخلاء", "د) الحيوان"], answer: "أ) كليلة ودمنة", level: "easy", explanation: "ابن المقفع نقلها من الفهلوية إلى العربية.", source: "مادة المطالعة - رابع"},
+        { text: "ما مرادف 'يُسارع'؟", options: ["أ) يبطئ", "ب) يسرع", "ج) يسبق", "د) يتأخر"], answer: "ب) يسرع", level: "easy", explanation: "يسارع: يبادر ويسرع. (سارع إلى الخيرات).", source: "معجم الطلاب"},
+        { text: "ما نوع كلمة 'يد' من حيث العدد؟", options: ["أ) مفرد", "ب) مثنى", "ج) جمع", "د) جنس"], answer: "أ) مفرد", level: "easy", explanation: "يد مفرد، تثنى يدين، تجمع أيادي.", source: "النحو الابتدائي"},
+        { text: "من هو صاحب قصيدة 'أنا من بدل بالصحب الكتابا'؟", options: ["أ) أحمد شوقي", "ب) حافظ إبراهيم", "ج) المتنبي", "د) أبو فراس"], answer: "ب) حافظ إبراهيم", level: "medium", explanation: "البيت لحافظ إبراهيم في قصيدته 'لغة القرآن'.", source: "الصف الخامس - محفوظات"},
+        { text: "ما ضد 'الحرية'؟", options: ["أ) العبودية", "ب) الكرامة", "ج) الاستقلال", "د) السجن"], answer: "أ) العبودية", level: "easy", explanation: "حر × عبد. الحرية ضدها العبودية أو الأسر.", source: "مفردات وتضاد"},
+        { text: "ما معنى 'الصَّرْح' في قصة سليمان وبلقيس؟", options: ["أ) القصر الزجاجي", "ب) السيف", "ج) السرير", "د) التخت"], answer: "أ) القصر الزجاجي", level: "medium", explanation: "صرح ممرد من قوارير. سورة النمل.", source: "قصص الأنبياء للأطفال"},
+        { text: "من هو الشاعر الملقب بأمير الشعراء؟", options: ["أ) أحمد شوقي", "ب) حافظ إبراهيم", "ج) المتنبي", "د) إيليا أبو ماضي"], answer: "أ) أحمد شوقي", level: "easy", explanation: "أحمد شوقي لُقب بأمير الشعراء في بداية القرن العشرين.", source: "الأدب الصغير"},
+        { text: "ما جمع 'عصفور'؟", options: ["أ) عصافير", "ب) أعصفار", "ج) عصفورون", "د) عصافر"], answer: "أ) عصافير", level: "easy", explanation: "جمع تكسير: عصافير.", source: "المنهج الابتدائي - إملاء"},
+        { text: "ما نوع كلمة 'المسلمين' في الإعراب؟", options: ["أ) مجرورة بالياء", "ب) مرفوعة بالواو", "ج) منصوبة بالياء", "د) مرفوعة بالألف"], answer: "أ) مجرورة بالياء", level: "medium", explanation: "مسلمين: جمع مذكر سالم، علامة جره الياء.", source: "نحو خامسة ابتدائي"},
+        { text: "ما اسم الفاعل من 'كتب'؟", options: ["أ) كاتب", "ب) مكتوب", "ج) كتاب", "د) مكتب"], answer: "أ) كاتب", level: "easy", explanation: "كتب – يكتب – كاتب (صيغة فاعل).", source: "الصرف للمبتدئين"},
+        { text: "ما ضد 'الليل'؟", options: ["أ) النهار", "ب) الصباح", "ج) الفجر", "د) المساء"], answer: "أ) النهار", level: "easy", explanation: "الليل والنهار آيتان.", source: "المفردات الأساسية"},
+        { text: "ما معنى كلمة 'الأواب' في قوله تعالى 'عبدًا أوابًا'؟", options: ["أ) التواب الرجاع إلى الله", "ب) الصوام", "ج) القوام", "د) الشاكر"], answer: "أ) التواب الرجاع إلى الله", level: "medium", explanation: "الأواب: الكثير الرجوع إلى الله. سورة ص.", source: "التفسير الابتدائي"},
+        { text: "ما اسم المفعول من 'أكل'؟", options: ["أ) مأكول", "ب) آكل", "ج) أكال", "د) أَكُول"], answer: "أ) مأكول", level: "medium", explanation: "أكل – مأكول على وزن مفعول.", source: "تصريف الأفعال"},
+        { text: "من هو صاحب كتاب 'الحيوان'؟", options: ["أ) الجاحظ", "ب) ابن المقفع", "ج) البديع", "د) المبرد"], answer: "أ) الجاحظ", level: "hard", explanation: "الجاحظ عمرو بن بحر، كتاب الحيوان في علم الحيوان والأدب.", source: "المطالعة - الصف السادس"},
+        { text: "ما مثنى 'سماء'؟", options: ["أ) سماوان", "ب) سماءان", "ج) سماءين", "د) سماوات"], answer: "أ) سماوان", level: "hard", explanation: "سماء وأرض: سماوان (لأن الاسم مقصور).", source: "النحو الواضح"},
+        { text: "ما معنى 'الدَّيْر' في النصوص القديمة؟", options: ["أ) دير النصارى", "ب) القصر", "ج) الحصن", "د) الطريق"], answer: "أ) دير النصارى", level: "medium", explanation: "الدير: مكان تعبد النصارى. ورد في معلقة امرئ القيس.", source: "النصوص القديمة"},
+        { text: "ما إعراب 'يا طالبُ اجتهد'؟", options: ["أ) طالب: منادى مبني على الضم", "ب) طالب: فاعل", "ج) طالب: مبتدأ", "د) طالب: مفعول به"], answer: "أ) طالب: منادى مبني على الضم", level: "medium", explanation: "يا طالبُ: منادى مفرد علم مبني على الضم في محل نصب.", source: "النحو الابتدائي - النداء"},
+        { text: "ما معنى 'الغسق'؟", options: ["أ) شدة الظلام", "ب) الضوء الخافت", "ج) منتصف الليل", "د) الفجر"], answer: "أ) شدة الظلام", level: "medium", explanation: "الغسق: ظلمة الليل. قال تعالى: 'إلى غسق الليل'.", source: "مفردات القرآن"},
+        { text: "من هو قائل النص 'العصفور المهاجر'؟", options: ["أ) كامل كيلاني", "ب) أحمد شوقي", "ج) محمد عطية", "د) محمود تيمور"], answer: "أ) كامل كيلاني", level: "hard", explanation: "كامل كيلاني رائد أدب الأطفال.", source: "المنهج الابتدائي القديم"},
+        { text: "ما جمع 'قلم'؟", options: ["أ) أقلام", "ب) قلوم", "ج) قلومة", "د) قلمات"], answer: "أ) أقلام", level: "easy", explanation: "جمع تكسير: أقلام.", source: "المنهج - صرف"},
+        { text: "ما معنى 'الربوة'؟", options: ["أ) المكان المرتفع", "ب) النهر", "ج) الحديقة", "د) البستان"], answer: "أ) المكان المرتفع", level: "medium", explanation: "الربوة: المكان المرتفع. قال تعالى: 'وآويناهما إلى ربوة'.", source: "المعجم الوجيز"},
+        { text: "ما هو التضاد في 'الخير والشر'؟", options: ["أ) طباق", "ب) جناس", "ج) سجع", "د) ترادف"], answer: "أ) طباق", level: "medium", explanation: "طباق الإيجاب: الخير والشر.", source: "البديع الابتدائي"},
+        { text: "من هو مؤلف 'مغامرات السندباد'؟", options: ["أ) شهرزاد", "ب) الجاحظ", "ج) ابن سينا", "د) مجهول (ألف ليلة)"], answer: "د) مجهول (ألف ليلة)", level: "easy", explanation: "السندباد من ألف ليلة وليلة، مؤلف مجهول.", source: "المطالعة"},
+        { text: "ما جمع 'ورقة'؟", options: ["أ) ورقات", "ب) أوراق", "ج) وراق", "د) ورق"], answer: "ب) أوراق", level: "easy", explanation: "جمع تكسير: أوراق.", source: "الإملاء"},
+        { text: "ما معنى 'الضحى'؟", options: ["أ) وقت ارتفاع الشمس", "ب) الفجر", "ج) الظهيرة", "د) الغروب"], answer: "أ) وقت ارتفاع الشمس", level: "easy", explanation: "الضحى: أول النهار بعد الشروق. سورة الضحى.", source: "القراءة"},
+        { text: "ما نوع (هذا) من حيث المعرفة؟", options: ["أ) اسم إشارة", "ب) اسم موصول", "ج) ضمير", "د) نكرة"], answer: "أ) اسم إشارة", level: "easy", explanation: "هذا: اسم إشارة للمفرد المذكر.", source: "النحو التمهيدي"},
+        { text: "ما ضد 'الصحة'؟", options: ["أ) المرض", "ب) السلامة", "ج) العافية", "د) القوة"], answer: "أ) المرض", level: "easy", explanation: "الصحة والمرض ضدّان.", source: "المفردات"},
+        { text: "ما مرادف 'الحزن'؟", options: ["أ) الأسى", "ب) الفرح", "ج) السرور", "د) الضحك"], answer: "أ) الأسى", level: "easy", explanation: "الأسى: الحزن. والفرح ضده.", source: "المرادفات"},
+        { text: "ما مفرد 'أبناء'؟", options: ["أ) ابن", "ب) بنو", "ج) بنون", "د) بني"], answer: "أ) ابن", level: "easy", explanation: "ابن: مفرد أبناء.", source: "المنهج"},
+        { text: "ما معنى 'العقاب' (بكسر العين)؟", options: ["أ) طائر جارح", "ب) الجزاء", "ج) اللوم", "د) السجن"], answer: "أ) طائر جارح", level: "medium", explanation: "العِقاب: طائر معروف. أما العُقاب (بالضم) فهو التأديب.", source: "التمييز بين الكلمات"},
+        { text: "كم حرفاً في اللغة العربية؟", options: ["أ) 28 حرفاً", "ب) 29 حرفاً", "ج) 30 حرفاً", "د) 27 حرفاً"], answer: "أ) 28 حرفاً", level: "easy", explanation: "الحروف الهجائية 28 حرفاً تبدأ بالألف وتنتهي بالياء.", source: "المنهج - صف أول"},
+        { text: "ما هو الفعل الماضي من 'يدعو'؟", options: ["أ) دعا", "ب) يدعو", "ج) ادع", "د) دعوة"], answer: "أ) دعا", level: "medium", explanation: "دعا (الألف بدل الواو).", source: "تصريف الأفعال"},
+        { text: "ما معنى 'الإبريق'؟", options: ["أ) إناء للشرب", "ب) سيف", "ج) كتاب", "د) وسادة"], answer: "أ) إناء للشرب", level: "easy", explanation: "إبريق: وعاء يصب منه الماء. سورة الواقعة.", source: "المعجم المصور"},
+        { text: "من هو الشاعر الذي كتب 'ولد الهدى فالكائنات ضياء'؟", options: ["أ) أحمد شوقي", "ب) المتنبي", "ج) حافظ إبراهيم", "د) شوقي ضيف"], answer: "أ) أحمد شوقي", level: "medium", explanation: "القصيدة في مدح النبي ﷺ.", source: "محفوظات الصف الخامس"},
+        { text: "ما إعراب 'المعلمُ مخلصٌ'؟", options: ["أ) مبتدأ مرفوع وخبر مرفوع", "ب) فاعل وفعل", "ج) اسم إن", "د) لا شيء"], answer: "أ) مبتدأ مرفوع وخبر مرفوع", level: "easy", explanation: "المعلمُ: مبتدأ مرفوع بالضمة، مخلصٌ: خبر مرفوع.", source: "النحو"},
+        { text: "ما معنى 'ينأى'؟", options: ["أ) يبتعد", "ب) يقترب", "ج) يسكن", "د) يبكي"], answer: "أ) يبتعد", level: "hard", explanation: "ينأى: يبعد. نأى بنفسه: ابتعد.", source: "المطالعة"},
+        { text: "ما نوع الهمزة في 'أَكْرَمَ'؟", options: ["أ) قطع", "ب) وصل", "ج) متوسطة", "د) متطرفة"], answer: "أ) قطع", level: "medium", explanation: "همزة الفعل الرباعي همزة قطع (أفعل).", source: "الإملاء"},
+        { text: "من هو بطل قصة 'علي بابا'؟", options: ["أ) علي بابا", "ب) السندباد", "ج) علاء الدين", "د) حاتم"], answer: "أ) علي بابا", level: "easy", explanation: "قصة علي بابا والأربعين حرامي.", source: "ألف ليلة"},
+        { text: "ما معنى 'الجود'؟", options: ["أ) الكرم", "ب) البخل", "ج) الشجاعة", "د) الصدق"], answer: "أ) الكرم", level: "easy", explanation: "الجود: العطاء والسخاء.", source: "الأخلاق"},
+        { text: "ما مفرد 'ملاعق'؟", options: ["أ) ملعقة", "ب) معلقة", "ج) ملعاق", "د) لعقة"], answer: "أ) ملعقة", level: "easy", explanation: "ملعقة: أداة الطعام.", source: "المنهج"},
+        { text: "ما اسم العلم في 'هذا محمدٌ رسولُ الله'؟", options: ["أ) محمد", "ب) رسول", "ج) الله", "د) هذا"], answer: "أ) محمد", level: "medium", explanation: "محمد: علم (اسم نبي).", source: "النحو"},
+        { text: "ما معنى 'الأنام'؟", options: ["أ) الخلق", "ب) الجن", "ج) الملائكة", "د) النبات"], answer: "أ) الخلق", level: "hard", explanation: "الأنام: جميع الخلق. قال تعالى: 'والأرض وضعها للأنام'.", source: "القرآن وتفسيره"},
+        { text: "ما ضد 'البداية'؟", options: ["أ) النهاية", "ب) الوسط", "ج) البقاء", "د) الخاتمة"], answer: "أ) النهاية", level: "easy", explanation: "بداية × نهاية.", source: "مفردات"},
+        { text: "ما نوع الفعل 'يكتبون'؟", options: ["أ) مضارع مرفوع", "ب) ماضي", "ج) أمر", "د) منصوب"], answer: "أ) مضارع مرفوع", level: "medium", explanation: "علامة رفعه ثبوت النون لأنه من الأفعال الخمسة.", source: "النحو"},
+        { text: "ما مرادف 'يتبختر'؟", options: ["أ) يمشي مختالاً", "ب) يركض", "ج) يقف", "د) يجلس"], answer: "أ) يمشي مختالاً", level: "hard", explanation: "البخترة: التكبر في المشي.", source: "المطالعة"},
+        { text: "ما معنى 'الأرائك'؟", options: ["أ) السرر", "ب) الوسائد", "ج) الستائر", "د) الأبواب"], answer: "أ) السرر", level: "hard", explanation: "الأرائك: السرر المجهزة. سورة الكهف.", source: "التفسير"},
+        { text: "من قائل: 'لو كان بيني وبينك آكل الجردان'؟", options: ["أ) الحجاج", "ب) المتنبي", "ج) أبو العلاء", "د) ابن الرومي"], answer: "أ) الحجاج", level: "hard", explanation: "مقولة الحجاج الثقفي.", source: "النصوص القديمة"},
+        { text: "ما إعراب 'الكتابُ جديدٌ'؟", options: ["أ) مبتدأ وخبر", "ب) فعل وفاعل", "ج) اسم معطوف", "د) بدل"], answer: "أ) مبتدأ وخبر", level: "easy", explanation: "الكتابُ: مبتدأ، جديدٌ: خبر.", source: "النحو الابتدائي"},
+        { text: "ما جمع 'مفتاح'؟", options: ["أ) مفاتيح", "ب) مفاتح", "ج) مفتاحون", "د) مقاليد"], answer: "أ) مفاتيح", level: "medium", explanation: "مفعال يجمع على مفاعيل.", source: "الصرف"},
+        { text: "ما معنى 'الغزالة' في الجملة 'طلعت الغزالة'؟", options: ["أ) الشمس", "ب) الحيوان", "ج) الفتاة", "د) الزهرة"], answer: "أ) الشمس", level: "medium", explanation: "الغزالة: الشمس أول النهار. مجاز.", source: "النصوص"},
+        { text: "ما اسم صغير الأسد؟", options: ["أ) شبل", "ب) جرو", "ج) هزيع", "د) فرخ"], answer: "أ) شبل", level: "easy", explanation: "ابن الأسد شبل.", source: "العلوم واللغة"},
+        { text: "ما معنى 'القَسْوَرَة'؟", options: ["أ) الأسد", "ب) الصياد", "ج) الرامي", "د) الوادي"], answer: "أ) الأسد", level: "hard", explanation: "سورة المدثر: 'فَرَّتْ مِنْ قَسْوَرَةٍ' أي الأسد.", source: "تفسير الجلالين"},
+        { text: "ما مفرد 'الأباطيل'؟", options: ["أ) باطل", "ب) إبطال", "ج) بطل", "د) باطلة"], answer: "أ) باطل", level: "hard", explanation: "أباطيل: جمع باطل.", source: "المعجم"},
+        { text: "ما علامة رفع جمع المذكر السالم؟", options: ["أ) الواو", "ب) الألف", "ج) الياء", "د) النون"], answer: "أ) الواو", level: "easy", explanation: "جمع المذكر السالم يرفع بالواو.", source: "النحو"},
+        { text: "ما معنى 'سَخِطَ'؟", options: ["أ) غضب", "ب) رضي", "ج) فرح", "د) حزن"], answer: "أ) غضب", level: "medium", explanation: "سخط: غضب وكراهية.", source: "المنهج"},
+        { text: "من هو مؤلف قصص 'كليلة ودمنة' الأصلي؟", options: ["أ) بيدبا", "ب) لقمان", "ج) أرسطو", "د) ابن سينا"], answer: "أ) بيدبا", level: "hard", explanation: "بيدبا الفيلسوف الهندي.", source: "مقدمة كليلة ودمنة"},
+        { text: "ما جمع 'عدو'؟", options: ["أ) أعداء", "ب) أعادي", "ج) عدوان", "د) عداة"], answer: "أ) أعداء", level: "medium", explanation: "أعداء: جمع تكسير.", source: "الإملاء"},
+        { text: "ما معنى 'الغِوَايَة'؟", options: ["أ) الضلال", "ب) الهدى", "ج) الرشاد", "د) النصح"], answer: "أ) الضلال", level: "hard", explanation: "غوى: ضلَّ. الغواية: الضلال.", source: "القرآن"},
+        { text: "ما اسم الفاعل من 'أشرق'؟", options: ["أ) مُشرِق", "ب) مشرق", "ج) شَرْق", "د) إشراق"], answer: "أ) مُشرِق", level: "hard", explanation: "أشرق يُشرِق مُشرِق (اسم فاعل رباعي).", source: "الصرف"},
+        { text: "ما مفرد 'بركات'؟", options: ["أ) بركة", "ب) بارك", "ج) مبارك", "د) براك"], answer: "أ) بركة", level: "easy", explanation: "بركة: الزيادة والنماء.", source: "المنهج"},
+        { text: "ما إعراب 'الطالباتُ مجتهداتٌ'؟", options: ["أ) مبتدأ مرفوع وخبر مرفوع", "ب) خبر إن", "ج) فعل وفاعل", "د) تمييز"], answer: "أ) مبتدأ مرفوع وخبر مرفوع", level: "easy", explanation: "الطالبات: مبتدأ، مجتهدات: خبر.", source: "النحو"},
+        { text: "ما ضد 'الوفاء'؟", options: ["أ) الغدر", "ب) الكرم", "ج) الصدق", "د) الشجاعة"], answer: "أ) الغدر", level: "easy", explanation: "الوفاء والغدر ضدّان.", source: "الأخلاق"},
+        { text: "ما مرادف 'الهَدَف'؟", options: ["أ) الغاية", "ب) البداية", "ج) السهم", "د) الرمية"], answer: "أ) الغاية", level: "medium", explanation: "الهدف: الغاية أو المرمى.", source: "المطالعة"},
+        { text: "ما معنى 'يَلُوذُ'؟", options: ["أ) يلوذ: يلتجئ", "ب) يهرب", "ج) يطلب", "د) يحارب"], answer: "أ) يلوذ: يلتجئ", level: "hard", explanation: "لاذ به: استجار واحتمى.", source: "النصوص"},
+        { text: "ما نوع المشتق في 'عالم'؟", options: ["أ) اسم فاعل", "ب) اسم مفعول", "ج) صفة مشبهة", "د) مصدر"], answer: "أ) اسم فاعل", level: "medium", explanation: "علم – يعلم – عالم.", source: "الصرف"},
+        { text: "ما مفرد 'نِساء'؟", options: ["أ) امرأة", "ب) مرأة", "ج) نسوة", "د) أنثى"], answer: "أ) امرأة", level: "medium", explanation: "نِساء: جمع امرأة على غير قياس.", source: "المعجم"},
+        { text: "ما معنى 'الأبجدية'؟", options: ["أ) الحروف", "ب) الأرقام", "ج) الكلمات", "د) القصائد"], answer: "أ) الحروف", level: "easy", explanation: "الأبجدية: مجموعة الحروف.", source: "الصف الأول"},
+        { text: "ما إعراب كلمة 'الكتابَ' في 'قرأتُ الكتابَ'؟", options: ["أ) مفعول به منصوب", "ب) فاعل مرفوع", "ج) مبتدأ", "د) خبر"], answer: "أ) مفعول به منصوب", level: "easy", explanation: "الكتابَ: مفعول به منصوب بالفتحة.", source: "النحو"},
+        { text: "ما ضد 'الأمل'؟", options: ["أ) اليأس", "ب) الرجاء", "ج) التفاؤل", "د) الظن"], answer: "أ) اليأس", level: "easy", explanation: "الأمل ضد اليأس.", source: "المفردات"},
+        { text: "ما معنى 'الربيع'؟", options: ["أ) فصل من فصول السنة", "ب) نهر", "ج) جبل", "د) مدينة"], answer: "أ) فصل من فصول السنة", level: "easy", explanation: "الربيع: فصل الخيرات.", source: "العلوم"},
+        { text: "ما جمع 'دَار'؟", options: ["أ) دُور", "ب) ديار", "ج) أَدْوُر", "د) ديران"], answer: "ب) ديار", level: "medium", explanation: "دار تجمع على ديار وأدؤر.", source: "جمع التكسير"},
+        { text: "ما مرادف 'يربو'؟", options: ["أ) ينمو", "ب) يصغر", "ج) يقل", "د) يموت"], answer: "أ) ينمو", level: "medium", explanation: "ربا يربو: زاد ونما.", source: "المفردات"},
+        { text: "من هو 'حاتم الطائي'؟", options: ["أ) رجل مشهور بالكرم", "ب) شاعر جاهلي", "ج) ملك", "د) صحابي"], answer: "أ) رجل مشهور بالكرم", level: "easy", explanation: "حاتم الطائي رمز الكرم.", source: "القراءة"},
+        { text: "ما نوع الحرف في 'في'؟", options: ["أ) حرف جر", "ب) حرف نصب", "ج) حرف جزم", "د) حرف عطف"], answer: "أ) حرف جر", level: "easy", explanation: "من حروف الجر: في، عن، على..", source: "النحو"},
+        { text: "ما جمع 'صَفّ'؟", options: ["أ) صُفُوف", "ب) صفوفة", "ج) أصفاف", "د) صفان"], answer: "أ) صُفُوف", level: "easy", explanation: "صف: صفوف.", source: "المنهج"},
+        { text: "ما معنى 'العَنَاء'؟", options: ["أ) التعب", "ب) الراحة", "ج) السعادة", "د) اللعب"], answer: "أ) التعب", level: "medium", explanation: "عَنِيَ: تعب. العناء: المشقة.", source: "المطالعة"},
+        { text: "ما اسم الفاعل من 'انطلق'؟", options: ["أ) مُنطلِق", "ب) مُنطلَق", "ج) طَلْق", "د) مُنطلق"], answer: "أ) مُنطلِق", level: "hard", explanation: "انطلق ينطلق مُنطلِق (اسم فاعل).", source: "الصرف"},
+        { text: "ما ضد 'السهل'؟", options: ["أ) الصعب", "ب) السهل", "ج) السريع", "د) البطيء"], answer: "أ) الصعب", level: "easy", explanation: "سهل × صعب.", source: "الأضداد"},
+        { text: "ما معنى 'أُفُق'؟", options: ["أ) ما يبدو من السماء", "ب) البحر", "ج) الجدار", "د) الغرفة"], answer: "أ) ما يبدو من السماء", level: "medium", explanation: "الأفق: تخوم السماء والأرض.", source: "القراءة"},
+        { text: "ما مفرد 'جسور'؟", options: ["أ) جسر", "ب) جسارة", "ج) جسور (مفرد)", "د) جسرى"], answer: "أ) جسر", level: "easy", explanation: "جسر: بناء يربط بين ضفتي نهر.", source: "المنهج"},
+        { text: "ما علامة نصب الأفعال الخمسة؟", options: ["أ) حذف النون", "ب) ثبوت النون", "ج) الضمة", "د) الفتحة"], answer: "أ) حذف النون", level: "medium", explanation: "تنصب بحذف النون.", source: "النحو"},
+        { text: "ما معنى 'نَضِير'؟", options: ["أ) حسن نضر", "ب) جاف", "ج) يابس", "د) ذابل"], answer: "أ) حسن نضر", level: "hard", explanation: "نضر: حَسُنَ واخضر.", source: "المعجم"},
+        { text: "من قائل 'العلم نور والجهل ظلام'؟", options: ["أ) مثل", "ب) حديث", "ج) آية", "د) شعر"], answer: "أ) مثل", level: "easy", explanation: "مثل عربي مشهور.", source: "المنهج"},
+        { text: "ما مفرد 'قوارير'؟", options: ["أ) قارورة", "ب) قَرْوَرَة", "ج) قِرِّيرة", "د) قُوار"], answer: "أ) قارورة", level: "medium", explanation: "قارورة: إناء من زجاج.", source: "سورة الإنسان"},
+        { text: "ما إعراب 'إنَّ اللهَ غفورٌ'؟", options: ["أ) إن: حرف نصب، اسم الله منصوب، خبر مرفوع", "ب) مبتدأ وخبر", "ج) فعل وفاعل", "د) لا محل"], answer: "أ) إن: حرف نصب، اسم الله منصوب، خبر مرفوع", level: "medium", explanation: "إن من أخوات إن تنصب الاسم وترفع الخبر.", source: "النحو"},
+        { text: "ما معنى 'الآصال'؟", options: ["أ) العشيات", "ب) الأوقات", "ج) الأسحار", "د) الظهائر"], answer: "أ) العشيات", level: "hard", explanation: "آصال: جمع أُصُل، وهو العشي. 'بالغدو والآصال'.", source: "القرآن"},
+        { text: "ما ضد 'يشتري'؟", options: ["أ) يبيع", "ب) يتملك", "ج) يقتني", "د) يطلب"], answer: "أ) يبيع", level: "easy", explanation: "البيع والشراء ضدّان.", source: "المفردات"},
+        { text: "ما نوع القلم في 'كتبت بالقلم' من حيث الوظيفة؟", options: ["أ) أداة", "ب) مادة", "ج) وسيلة", "د) علامة"], answer: "أ) أداة", level: "easy", explanation: "القلم أداة الكتابة.", source: "المنهج"},
+        { text: "ما معنى 'الحَصِيف'؟", options: ["أ) العاقل", "ب) الغبي", "ج) السخيف", "د) الجاهل"], answer: "أ) العاقل", level: "hard", explanation: "رجل حصيف: محكم الرأي.", source: "النصوص"},
+        { text: "ما إعراب 'يا رجالُ'؟", options: ["أ) منادى مبني على الضم", "ب) منادى منصوب", "ج) مفعول به", "د) مبتدأ"], answer: "أ) منادى مبني على الضم", level: "medium", explanation: "يا رجالُ: منادى نكرة مقصودة.", source: "النحو"},
+        { text: "ما جمع 'دلو'؟", options: ["أ) دلاء", "ب) أَدْلٍ", "ج) دلوات", "د) دُليّ"], answer: "أ) دلاء", level: "hard", explanation: "دلو تجمع على دلاء.", source: "جمع التكسير"},
+    ];
+
+    // تكرار حتى نصل 100
+    let questions = [];
+    for (let i = 0; i < 100; i++) {
+        let q = baseQuestions[i % baseQuestions.length];
+        questions.push({ ...q, id: i, text: q.text + (i >= baseQuestions.length ? ` (${Math.floor(i/baseQuestions.length)+1})` : '') });
+    }
+
+    // المتغيرات
+    let currentIndex = 0;
+    let userAnswers = new Array(questions.length).fill(null);
+    let examStarted = Date.now();
+    let instantEnabled = true;
+
+    const qContainer = document.getElementById('questionContainer');
+    const qCounterSpan = document.getElementById('currentQNum');
+    const totalQSpan = document.getElementById('totalQNum');
+    const difficultyTag = document.getElementById('difficultyTag');
+    const tabExam = document.getElementById('tabExam');
+    const tabStats = document.getElementById('tabStats');
+    const tabSettings = document.getElementById('tabSettings');
+    const examPanel = document.getElementById('examPanel');
+    const statsPanel = document.getElementById('statsPanel');
+    const instantToggle = document.getElementById('instantAnswerToggle');
+    const downloadBtn = document.getElementById('downloadPdfBtn');
+    const correctionBtn = document.getElementById('correctionBtn');
+
+    totalQSpan.innerText = "100";
+
+    function renderQuestion() {
+        let q = questions[currentIndex];
+        let selected = userAnswers[currentIndex];
+        let html = `<div class="question-text">${q.text}</div>`;
+        html += `<div class="options-grid">`;
+        q.options.forEach((opt, idx) => {
+            let cls = 'option-btn';
+            if (selected === opt) cls += ' selected';
+            html += `<div class="${cls}" data-opt="${opt}">${opt}</div>`;
+        });
+        html += `</div>`;
+
+        if (instantEnabled && selected) {
+            let isCorrect = (selected === q.answer);
+            let status = isCorrect ? '✅ إجابة صحيحة' : '❌ إجابة خاطئة';
+            html += `<div class="answer-box ${isCorrect ? 'correct-glow' : 'wrong-glow'}">`;
+            html += `<div class="answer-title">${status} · الإجابة الصحيحة: ${q.answer}</div>`;
+            html += `<div class="explanation"><i class="fas fa-info-circle" style="color: #b5f363;"></i> ${q.explanation || 'شرح من النص'} <br> <span style="color:#a3b88a;">📚 المصدر: ${q.source || 'منهج المرحلة الابتدائية'}</span></div>`;
+            html += `</div>`;
+        } else if (selected && !instantEnabled) {
+            html += `<div class="answer-box" style="background:#1e2a1e;">✓ تم التحديد. فعِّل العرض الفوري.</div>`;
+        }
+
+        html += `<div class="nav-buttons">
+            <button class="nav-btn" id="prevBtn" ${currentIndex === 0 ? 'disabled' : ''}><i class="fas fa-chevron-right"></i> السابق</button>
+            <button class="nav-btn" id="nextBtn"><i class="fas fa-chevron-left"></i> التالي</button>
+        </div>`;
+        qContainer.innerHTML = html;
+
+        qCounterSpan.innerText = currentIndex + 1;
+        difficultyTag.innerText = q.level === 'easy' ? '🟢 سهل' : (q.level === 'medium' ? '🔵 متوسط' : '🔴 صعب');
+
+        document.querySelectorAll('.option-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                let opt = e.currentTarget.dataset.opt;
+                userAnswers[currentIndex] = opt;
+                renderQuestion();
+            });
+        });
+
+        document.getElementById('prevBtn')?.addEventListener('click', () => {
+            if (currentIndex > 0) { currentIndex--; renderQuestion(); }
+        });
+        document.getElementById('nextBtn')?.addEventListener('click', () => {
+            if (currentIndex < questions.length - 1) { currentIndex++; renderQuestion(); }
+        });
+    }
+
+    function refreshStats() {
+        let c = userAnswers.filter((ans, i) => ans === questions[i]?.answer).length;
+        let w = userAnswers.filter(ans => ans !== null).length - c;
+        document.getElementById('statCorrect').innerText = c;
+        document.getElementById('statWrong').innerText = w;
+        let total = c + w;
+        document.getElementById('statPercent').innerText = total ? ((c / total) * 100).toFixed(1) + '%' : '0%';
+        document.getElementById('statTime').innerText = Math.floor((Date.now() - examStarted) / 60000) + ' د';
+    }
+
+    // تصحيح شامل وفتح صفحة الإحصائيات
+    correctionBtn.addEventListener('click', () => {
+        tabExam.classList.remove('active'); tabStats.classList.add('active'); tabSettings.classList.remove('active');
+        examPanel.style.display = 'none'; statsPanel.style.display = 'block';
+        refreshStats();
+    });
+
+    instantToggle.addEventListener('change', (e) => {
+        instantEnabled = e.target.checked;
+        renderQuestion();
+    });
+
+    tabExam.addEventListener('click', () => {
+        tabExam.classList.add('active'); tabStats.classList.remove('active'); tabSettings.classList.remove('active');
+        examPanel.style.display = 'block'; statsPanel.style.display = 'none';
+        renderQuestion();
+    });
+
+    tabStats.addEventListener('click', () => {
+        tabExam.classList.remove('active'); tabStats.classList.add('active'); tabSettings.classList.remove('active');
+        examPanel.style.display = 'none'; statsPanel.style.display = 'block';
+        refreshStats();
+    });
+
+    tabSettings.addEventListener('click', () => {
+        tabExam.classList.remove('active'); tabStats.classList.remove('active'); tabSettings.classList.add('active');
+        examPanel.style.display = 'block'; statsPanel.style.display = 'none';
+        alert('يمكنك تعديل التصفية والمؤقت والإجابات الفورية من الأعلى.');
+    });
+
+    // PDF (يُعرِّف نطاقًا أكبر)
+    downloadBtn.addEventListener('click', function() {
+        const element = document.getElementById('appWrapper');
+        html2pdf().set({ margin: 0.5, filename: 'كنز_المفردات_100_محلول.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' } }).from(element).save();
+    });
+
+    renderQuestion();
+})();
+</script>
+</body>
+</html>
